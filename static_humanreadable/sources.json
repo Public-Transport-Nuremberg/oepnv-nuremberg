@@ -21,7 +21,7 @@
     "maintainer": "VAG",
     "maintainer_email": "service@vag.de",
     "created": "2017-05-02T09:25:01.790732",
-    "modified": "2022-02-02T12:58:39.465Z"
+    "modified": "2026-09-24T08:01:44.170Z"
   },
   "fahrzeugtypen-tram": {
     "license": "cc-by-4.0",
@@ -29,7 +29,7 @@
     "maintainer": "VAG",
     "maintainer_email": "service@vag.de",
     "created": "2017-03-30T11:21:54.449573",
-    "modified": "2023-02-22T13:50:38.827Z"
+    "modified": "2026-12-23T10:21:42.691Z"
   },
   "u-bahn-aufzuege": {
     "license": "cc-by-4.0",
@@ -61,6 +61,6 @@
     "maintainer": "VAG",
     "maintainer_email": "service@vag.de",
     "created": "2017-07-04T07:28:11.248327",
-    "modified": "2025-09-25T12:41:22.265Z"
+    "modified": "2026-12-23T10:23:52.600Z"
   }
 }

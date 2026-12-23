@@ -89,9 +89,9 @@ const getLatestPackageData = async (key) => {
  * ensuring no __EMPTY columns are included. Missing fields become null.
  *
  * @param {Object} workbook  XLSX Workbook object
- * @param {String} columnKey The header name of the column to use as the key
+ * @param {...String} columnKeys Accepted header names for the key column
  */
-function transformSheetByKey(workbook, columnKey) {
+function transformSheetByKey(workbook, ...columnKeys) {
     const sheetName = workbook.SheetNames[0];
     const sheet = workbook.Sheets[sheetName];
 
@@ -102,19 +102,12 @@ function transformSheetByKey(workbook, columnKey) {
         data = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false });
     }
 
-    const headers = data[0] || [];
+    const headers = (data[0] || []).map(header => typeof header === "string" ? header.trim() : "");
     const dataRows = data.slice(1);
 
-    const colMap = {};
-    headers.forEach((header, colIndex) => {
-        if (header && typeof header === "string" && header.trim() !== "") {
-            colMap[colIndex] = header.trim();
-        }
-    });
-
-    const keyColIndex = headers.indexOf(columnKey);
+    const keyColIndex = headers.findIndex(header => columnKeys.includes(header));
     if (keyColIndex === -1) {
-        throw new Error(`Column "${columnKey}" not found in sheet headers.`);
+        throw new Error(`Column "${columnKeys.join('" or "')}" not found in sheet headers.`);
     }
 
     const result = {};
@@ -124,9 +117,8 @@ function transformSheetByKey(workbook, columnKey) {
 
         // Build an object with all other valid headers
         const rowObj = {};
-        for (const [colIndexStr, header] of Object.entries(colMap)) {
-            const colIndex = Number(colIndexStr);
-            if (colIndex === keyColIndex) continue; // skip the key column
+        headers.forEach((header, colIndex) => {
+            if (!header || colIndex === keyColIndex) return;
             let cellValue = rowArr[colIndex] ?? null;
             // Station abbreviations such as "NO" must remain strings;
             // parseBoolean would otherwise convert "NO" to false.
@@ -134,7 +126,7 @@ function transformSheetByKey(workbook, columnKey) {
                 cellValue = parseBoolean(cellValue);
             }
             rowObj[header] = cellValue;
-        }
+        });
 
         result[keyValue] = rowObj;
     });
@@ -268,8 +260,8 @@ function transformElevatorSheet(workbook) {
     for (const key of avaible_keys) {
         const data = await getLatestPackageData(key);
 
-        // Load the data into a workbook
-        const workbook = XLSX.read(data.fileBuffer, { type: "buffer" });
+        // Keep German registration dates in the bus CSV as written (DD.MM.YYYY).
+        const workbook = XLSX.read(data.fileBuffer, { type: "buffer", raw: key === "fuhrpark-bus-ausstattung" });
         let fileToWrite = {};
 
         switch (key) {
@@ -292,7 +284,7 @@ function transformElevatorSheet(workbook) {
                 fileToWrite = transformSheetByKey(workbook, "haltestelle");
                 break;
             case "fuhrpark-bus-ausstattung":
-                fileToWrite = transformSheetByKey(workbook, "Betriebsnummern");
+                fileToWrite = transformSheetByKey(workbook, "Betriebsnummer", "Betriebsnummern");
                 break;
             case "haltestellen-id-geodaten":
                 fileToWrite = transformStationsSheet(workbook);
